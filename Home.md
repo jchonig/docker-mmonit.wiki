@@ -1,0 +1,26 @@
+Welcome to the docker-mmonit wiki!
+
+Some notes about this container.
+
+# Major version upgrades
+
+When the major version is bumped, M/Monit interactively prompt for a new license (see https://github.com/jchonig/docker-mmonit/issues/12).
+
+The current work-around is to install your new license in the old config directory before upgrading, then restore the file when you are done.
+
+# Switching from sqlite3 to mysql (or postgresql)
+
+1. Change your docker (compose) configuration to bring up the new container, but do not update MMONIT_DATABASE_URL.
+2. Run the migrate script to generate data to populate the new database engine.  Do this as two steps in case you have to run the second step multiple times.  You will loose data from the time you run the this step until you restart the containers with MMONIT_DATABASE_URL set.  See db/migrate_db.sh for more information.
+```sh
+apk add -Uq sqlite
+cd /config/mmonit-${MMONIT_VERSION}
+db/migrate_db.sh -t mysql > migrate
+```
+3. Populate the new database
+```sh
+apk add -Uq mariadb-client
+mysql -u ${MYSQL_USER} --password=${MYSQL_PASSWORD} -h ${DATABASE_CONTAINER_NAME} ${MYSQL_DATABASE} < ./migrate
+rm migrate
+```
+4. Update MMONIT_DATABASE_URL to point the the database container and restart the mmonit container or full stack.
