@@ -23,15 +23,13 @@ cd /config/mmonit-${MMONIT_VERSION}
 This installs the tools and applies the schema to the database.
 
 ```sh
-apk add -Uq mariadb-client
+apk add -Uq mariadb-client sqlite
 mysql -u ${MYSQL_USER} --password=${MYSQL_PASSWORD} -h ${DATABASE_CONTAINER_NAME} ${MYSQL_DATABASE} < ./db/mmonit-schema.mysql
 ```
 
 3. Run the migrate script to generate data to populate the new database engine.  Do this as two steps in case you have to run the second step multiple times.  You will loose data from the time you run the this step until you restart the containers with MMONIT_DATABASE_URL set.  See db/migrate_db.sh for more information.
 
 ```sh
-apk add -Uq sqlite
-cd /config/mmonit-${MMONIT_VERSION}
 db/migrate_db.sh -t mysql > migrate
 ```
 
